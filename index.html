@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jai Gandhi | BWB Aircraft Portfolio</title>
+<meta name="description" content="A one-meter, 3D-printed blended wing body RC aircraft: interactive 3D assembly, design decisions, test prints and flight predictions.">
+<meta property="og:title" content="Jai Gandhi | BWB Aircraft Portfolio">
+<meta property="og:description" content="A one-meter, 3D-printed blended wing body RC aircraft: interactive 3D assembly, design decisions, test prints and flight predictions.">
+<meta property="og:url" content="https://jaig0240.github.io/bwb-aircraft/">
+<meta property="og:image" content="https://jaig0240.github.io/bwb-aircraft/img/assembly.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Bodoni:wght@400;500&family=Libre+Franklin:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--petrol:#123f47;--deep:#0c2e34;--mist:#dbe6e5;--ink:#142427;--soft:#4a5c5f;--rule:#b9c8c8;--verm:#c8371b;--sun:#e8b51f;--steel:#7fa9ac;--on:#e4eeed}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.6 "Libre Franklin","Franklin Gothic Book",Arial,sans-serif;overflow-x:clip}
+.in{max-width:1240px;margin:0 auto;padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+h1,h2,.fig-n{font-family:"Libre Bodoni","Bodoni 72",Didot,serif;font-weight:500;line-height:1.08;letter-spacing:-.012em;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,3.05vw,50px)}
+h2{font-size:clamp(26px,2.7vw,36px)}
+h3{font-size:16px;font-weight:600;margin:0 0 6px}
+p{margin:0 0 14px;max-width:66ch}
+a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1px}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+img{max-width:100%;height:auto;display:block}
+
+.hero{background:var(--petrol);color:#fff;display:flex;flex-direction:column}
+.bar{display:flex;align-items:baseline;justify-content:space-between;gap:8px 24px;padding-top:18px;font-size:15px}
+.bar nav{display:flex;flex-wrap:wrap;gap:0 22px}
+.bar a{text-decoration:none;padding:4px 0}
+.bar a:hover{text-decoration:underline}
+.top{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:12px 20px}
+.title{padding-top:34px;position:relative;z-index:1;pointer-events:none}
+.title p{margin:22px 0 0;color:var(--on);max-width:52ch}
+#stage{position:relative;height:clamp(420px,calc(100vh - 262px),760px);margin-right:calc(-1*max(4vw,16px))}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab;display:block}
+#cv.drag{cursor:grabbing}
+#still{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#msg{position:absolute;left:0;right:0;bottom:8px;text-align:center;font-size:14px;color:var(--on);margin:0 auto}
+.ctl{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,3fr);gap:18px 40px;padding-bottom:28px}
+.row{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.hero button{font:inherit;font-size:15px;color:#fff;background:none;border:1px solid var(--steel);min-height:44px;padding:0 14px;cursor:pointer}
+.hero button:hover{background:var(--deep)}
+.hero button[aria-pressed=true]{background:#fff;color:var(--ink);border-color:#fff}
+.seg{display:flex}
+.seg button+button{border-left:0}
+.pull{display:flex;align-items:center;gap:12px;flex:1 1 280px;font-size:15px}
+input[type=range]{-webkit-appearance:none;appearance:none;flex:1;height:44px;background:none;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:2px;background:var(--steel)}
+input[type=range]::-moz-range-track{height:2px;background:var(--steel)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#fff;margin-top:-12px;border:0}
+input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#fff;border:0}
+#key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:15px;margin-top:12px}
+#key button{border:0;padding:0;display:flex;align-items:center;gap:8px}
+#key button:hover{background:none;text-decoration:underline}
+#key button[aria-pressed=true]{background:none;color:#fff;text-decoration:underline;text-decoration-thickness:2px}
+#key i{width:16px;height:16px;border-radius:50%}
+#info{border-top:1px solid var(--steel);padding-top:12px;min-height:190px;display:flex;flex-direction:column}
+#info h3{font-size:18px;margin:0}
+#info .m{color:#b8cfd0;font-size:15px;margin:0 0 6px}
+#info p{margin:0 0 8px;font-size:15px;line-height:1.5;color:var(--on)}
+.step{display:flex;gap:0;margin-top:auto}
+.step button+button{border-left:0}
+
+.sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 32px;padding-block:44px 48px}
+.fig-n{font-size:clamp(34px,4vw,50px);display:block;white-space:nowrap}
+.fig-n small{font-size:.5em;margin-left:.15em}
+.sum span:last-child{color:var(--soft);font-size:15px;line-height:1.45;display:block;margin-top:6px}
+.sec{padding-block:clamp(44px,5.5vw,80px)}
+.mist{background:var(--mist)}
+.petrol{background:var(--petrol);color:#fff}
+.petrol p{color:var(--on)}
+.lay{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:22px 48px}
+.lay>header p{margin-top:16px;color:var(--soft)}
+.mist .lay>header p{color:#3b4d50}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px 32px;align-items:start}
+.ans{border-top:2px solid var(--ink);padding-top:12px}
+figure{margin:0}
+figcaption{font-size:14px;line-height:1.5;color:var(--soft);padding-top:8px;max-width:66ch}
+.mist figcaption{color:#3b4d50}
+table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.45}
+th,td{text-align:left;vertical-align:top;padding:9px 14px 9px 0;border-bottom:1px solid var(--rule)}
+th{font-weight:600}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+th:last-child,td:last-child{padding-right:0}
+.scroll{overflow-x:auto}
+
+.foils{display:grid;gap:20px}
+.foil{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:8px 32px;align-items:center;border-top:1px solid var(--rule);padding-top:14px}
+.foil svg{width:100%;height:auto;display:block;overflow:visible}
+.foil p{margin:0;font-size:15px;line-height:1.5}
+
+.np>div{display:grid;grid-template-columns:minmax(0,11.5em) minmax(0,1fr) 3.4em;gap:14px;align-items:center;font-size:15px}
+.np .r{border-top:1px solid var(--rule)}.np .r:last-child{border-bottom:1px solid var(--rule)}
+.np .r>span{padding:8px 0;line-height:1.3}
+.np .r>div{position:relative;align-self:stretch;min-height:38px}.np .hd>div{position:relative;height:28px}
+.np .hd b{position:absolute;color:var(--verm);font-weight:600;white-space:nowrap;margin-left:-1px}
+.np u{position:absolute;top:-1px;bottom:0;border-left:2px solid var(--verm)}
+.np i{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--petrol)}
+.np .out{color:var(--soft)}.np .out i{background:#fff;border:2px solid var(--soft)}
+.np em{font-style:normal;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.sm{display:grid;gap:0;margin:0}
+.sm>div{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr) 62px;gap:4px 20px;align-items:center;padding:12px 0;border-top:1px solid var(--rule)}
+.sm b{font-weight:600;display:block;line-height:1.35}
+.sm small{font-size:14px;color:#3b4d50;line-height:1.45;display:block}
+.tr{position:relative;height:30px;background:linear-gradient(90deg,transparent 32%,#b9d0cf 32%,#b9d0cf 40%,transparent 40%)}
+.tr i{position:absolute;top:5px;bottom:5px;left:0;background:var(--petrol)}
+.tr i.bad{background:var(--verm)}
+.tr i.plan{background:none;border:2px solid var(--petrol);border-left:0}
+.sm em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+
+#stall{width:100%;height:320px;display:block}
+.shots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 32px;align-items:start}
+.prints{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:26px 32px}
+.prints img{width:100%;aspect-ratio:4/3;object-fit:cover}
+.mass{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:4px 0 18px}
+.mass input{width:min(100%,340px);flex:0 1 340px}
+.mass output{font-family:"Libre Bodoni",Didot,serif;font-size:32px;white-space:nowrap}
+.petrol table{color:#fff}
+.petrol th,.petrol td{border-color:#3c666d}
+.petrol td.p{color:#b8cfd0}
+.wrong{columns:2;column-gap:48px;margin:0;padding:0;list-style:none}
+.wrong li{break-inside:avoid;border-top:1px solid var(--rule);padding:14px 0 18px}
+.wrong p{margin:0;font-size:15px;line-height:1.55}
+footer{background:var(--deep);color:var(--on);font-size:15px;line-height:1.55}
+footer .in{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 40px;padding-block:44px}
+footer h3{color:#fff}
+@media(min-width:1000px){.lay>header{position:sticky;top:32px;align-self:start}}
+@media(max-width:900px){.lay,.top,.ctl{grid-template-columns:minmax(0,1fr)}.sum{grid-template-columns:repeat(2,minmax(0,1fr))}.lay>header p{margin-top:10px}.title{padding-top:18px}.title p{margin-top:12px}#stage{height:clamp(290px,44vh,520px);margin-right:0}}
+@media(max-width:640px){.bar{flex-direction:column}.bar nav{gap:0 18px}.bar nav a{padding:6px 0}.title p{font-size:15px;line-height:1.5}
+.two,.prints,.foil,footer .in{grid-template-columns:minmax(0,1fr)}.wrong{columns:1}.sm>div{grid-template-columns:minmax(0,1fr) 62px}.sm>div>div:first-child{grid-column:1/-1}
+.shots{gap:16px}.np>div{font-size:14px;gap:10px;grid-template-columns:minmax(0,8em) minmax(0,1fr) 3.2em}
+.stack thead{display:none}.stack tr{display:grid;padding:10px 0;border-bottom:1px solid var(--rule)}.petrol .stack tr{border-color:#3c666d}.stack td{border:0;padding:2px 0;display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:10px;text-align:left!important;white-space:normal!important}.stack td::before{content:attr(data-l);color:var(--soft);font-size:14px}.petrol .stack td::before{color:#b8cfd0}.stack td:first-child{display:block;font-weight:600}.stack td:first-child::before{content:none}}
+@media(prefers-reduced-motion:no-preference){#info>*{transition:opacity .15s}}
+@media print{.ctl,.bar nav{display:none}.hero,.petrol,.mist,footer{print-color-adjust:exact;-webkit-print-color-adjust:exact}.lay>header{position:static}figure,tr,.wrong li{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="hero">
+  <div class="in bar" style="width:100%"><span>Jai Gandhi, Mechanical Engineering, University of Connecticut, class of 2028</span><nav aria-label="Sections"><a href="#decisions">Decisions</a><a href="#prints">Test prints</a><a href="#predictions">Predictions</a><a href="#mistakes">Mistakes</a><a href="mailto:jai.gandhi@uconn.edu">Email</a><a href="https://www.linkedin.com/in/jgandhi0240">LinkedIn</a></nav></div>
+  <div class="in top" style="width:100%">
+  <div class="title">
+    <h1>A one-meter blended wing body, designed to trim without a tail</h1>
+    <p>I am designing, printing and flight-testing this aircraft to find out how well low-order aerodynamic tools predict a real one. Turn it, pull it apart, and tap a part to see why it is the way it is.</p>
+  </div>
+  <div id="stage">
+    <canvas id="cv" role="img" aria-label="3D exploded assembly of the aircraft. Use the buttons below to change the view and step through the parts."></canvas>
+    <noscript><img id="still" src="img/assembly.jpg" alt="Exploded assembly of the aircraft"></noscript>
+    <p id="msg">Loading the model</p>
+  </div>
+  </div>
+  <div class="in ctl" style="width:100%">
+    <div>
+      <div class="row">
+        <label class="pull" for="ex"><span>Assembled</span><input type="range" id="ex" min="0" max="100" value="0" aria-label="Pull the assembly apart"><span>Exploded</span></label>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <div class="seg" role="group" aria-label="View"><button type="button" data-v="q">Angle</button><button type="button" data-v="t">Top</button><button type="button" data-v="s">Side</button><button type="button" data-v="b">Below</button></div>
+        <div class="seg" role="group" aria-label="Zoom"><button type="button" id="zo" aria-label="Zoom out">−</button><button type="button" id="zi" aria-label="Zoom in">+</button></div>
+      </div>
+      <div id="key" role="group" aria-label="Highlight a subsystem"></div>
+    </div>
+    <div id="info" aria-live="polite">
+      <h3 id="pn"></h3><p class="m" id="pm"></p><p id="pt"></p>
+      <div class="step"><button type="button" id="pv">Previous part</button><button type="button" id="nx">Next part</button></div>
+    </div>
+  </div>
+</div>
+
+<main>
+<section class="in sum" aria-label="Summary">
+  <div><span class="fig-n">3.1<small>mm</small></span><span>Gap between the XFLR5 and VSPAERO neutral points, about 1% of the mean chord</span></div>
+  <div><span class="fig-n">36</span><span>Airfoils screened to choose four, each for a different job along the span</span></div>
+  <div><span class="fig-n">24.5<small>g</small></span><span>First flight-worthy wing panel, weighed. It came out 30% over my estimate</span></div>
+  <div><span class="fig-n">0</span><span>Flights so far. The predictions are written down below, before the first one</span></div>
+</section>
+
+<section class="mist sec" id="decisions"><div class="in lay">
+  <header><h2>The center of gravity decided almost everything</h2><p>Without a tail, the balance point has to sit a few centimeters ahead of the neutral point and stay there. I aimed for a static margin of 8 to 10% of the chord. Each time an estimate became a CAD mass or a weighed part, that margin moved.</p></header>
+  <div>
+    <div class="sm" role="img" aria-label="Static margin at each stage: 9.9, 21 to 25, 14.8, 10.6, 7.2 and 8.4 percent, against a target band of 8 to 10 percent">
+      <div><div><b>Design freeze</b><small>Estimated masses, 650 g</small></div><div class="tr"><i style="width:39.6%"></i></div><em>9.9%</em></div>
+      <div><div><b>SolidWorks masses replace the estimates</b><small>The centerbody is heavier and further forward than I assumed. With the battery in the nose, the elevons run out of travel in slow flight.</small></div><div class="tr"><i class="bad" style="width:100%"></i></div><em>21–25%</em></div>
+      <div><div><b>Battery and electronics swap bays</b><small>The 189 g pack goes sideways behind the spar joiner and the 30 g of electronics go forward. No ballast needed. 701 g</small></div><div class="tr"><i style="width:59.2%"></i></div><em>14.8%</em></div>
+      <div><div><b>5% gyroid infill in the wings</b><small>Added after the first print collapsed. The extra mass is aft, which helps here. 758 g</small></div><div class="tr"><i style="width:42.4%"></i></div><em>10.6%</em></div>
+      <div><div><b>First wing panel weighed</b><small>30% heavier than modeled, so I scaled every outer panel to match. 806 g</small></div><div class="tr"><i style="width:28.8%"></i></div><em>7.2%</em></div>
+      <div><div><b>Next: 5% gyroid in the centerbody</b><small>Strengthens the body and puts mass ahead of the CG. 852 g, under my 900 g limit</small></div><div class="tr"><i class="plan" style="width:33.6%"></i></div><em>8.4%</em></div>
+    </div>
+    <p class="k" style="font-size:14px;margin-top:12px;color:#3b4d50">Static margin on a 0 to 25% scale. The shaded band is the 8 to 10% target. Everything after the first row is an estimate until the finished aircraft is balanced.</p>
+  </div>
+</div></section>
+
+<section class="sec"><div class="in lay">
+  <header><h2>Where is the neutral point?</h2><p>The answer sets where the battery goes, so I did not want to rely on one code. Five methods agree within 13 mm.</p></header>
+  <div>
+    <div class="np" role="img" aria-label="Neutral point estimates in millimeters aft of the nose: viscous VLM 395, AeroSandbox flat 397, XFLR5 399.4, VSPAERO 402.5, AeroSandbox cambered 408, AeroBuildup 368 set aside. Design CG 370.8." id="np"></div>
+    <div class="two" style="margin-top:22px">
+      <div class="ans"><h3>What I set aside, and why</h3><p>AeroBuildup gave 368 mm. It adds up components one at a time, which suits a tube and wing better than a short, kinked planform like this. Averaging it in would have moved the answer for a bad reason.</p><p>The other five are all at least 24 mm behind the design CG. The first glide will be flown nose-heavy, so it should be stable even if every code is a little wrong.</p></div>
+      <figure><img src="img/cm_alpha.png" width="472" height="370" loading="lazy" alt="XFLR5 plot of pitching moment against angle of attack, a straight line falling through zero near 7 degrees"><figcaption>My XFLR5 run on the final shape. The pitching moment crosses zero at 7.1°, so it should fly hands-off there, at 10.1 m/s for 650 g.</figcaption></figure>
+    </div>
+  </div>
+</div></section>
+
+<section class="sec" style="padding-top:0"><div class="in lay">
+  <header><h2>Four airfoils, drawn to the same scale</h2><p>I screened 36 sections at Reynolds numbers from 70,000 to 300,000, both smooth and rough, because a printed skin is not smooth. I checked the finalists in XFoil.</p></header>
+  <div class="foils">
+    <div class="foil"><svg viewBox="-2 -50 504 76" aria-hidden="true"><path d="M0.0,-0.0L1.0,-4.8L3.8,-10.1L8.5,-15.7L15.1,-21.2L23.4,-26.4L33.5,-31.2L45.2,-35.5L58.5,-39.0L73.2,-41.7L89.3,-43.6L106.6,-44.7L125.0,-45.0L144.3,-44.6L164.5,-43.6L185.3,-42.1L206.6,-40.0L228.2,-37.5L250.0,-34.7L271.8,-31.6L293.4,-28.3L314.7,-25.0L335.5,-21.6L355.7,-18.2L375.0,-15.1L393.4,-12.1L410.7,-9.4L426.8,-7.1L441.5,-5.1L454.8,-3.4L466.5,-2.2L476.6,-1.2L484.9,-0.6L491.5,-0.2L496.2,-0.1L499.0,-0.0L500.0,-0.4L500.0,0.4L499.0,0.1L496.2,0.3L491.5,0.7L484.9,1.5L476.6,2.6L466.5,4.0L454.8,5.7L441.5,7.8L426.8,10.0L410.7,12.4L393.4,14.9L375.0,17.4L355.7,19.8L335.5,22.0L314.7,24.0L293.4,25.8L271.8,27.3L250.0,28.6L228.2,29.6L206.6,30.3L185.3,30.7L164.5,30.7L144.3,30.3L125.0,29.6L106.6,28.4L89.3,26.8L73.2,24.9L58.5,22.7L45.2,20.3L33.5,17.6L23.4,14.7L15.1,11.8L8.5,8.9L3.8,6.1L1.0,3.5L0.0,-0.0Z" fill="#123f47"/></svg><p><b>MH 91 at the root.</b> 75 mm deep, which makes room for the bays. Its slight nose-up moment does part of the job a tail would do.</p></div>
+    <div class="foil"><svg viewBox="-2 -28 504 42" aria-hidden="true"><path d="M0.0,-0.0L0.6,-2.0L2.3,-4.4L5.1,-7.0L9.0,-9.7L14.1,-12.2L20.1,-14.7L27.1,-16.9L35.1,-18.9L43.9,-20.5L53.6,-21.7L64.0,-22.4L75.0,-22.6L86.6,-22.4L98.7,-21.7L111.2,-20.7L124.0,-19.5L136.9,-18.0L150.0,-16.4L163.1,-14.7L176.0,-13.0L188.8,-11.3L201.3,-9.6L213.4,-8.1L225.0,-6.6L236.0,-5.4L246.4,-4.2L256.1,-3.3L264.9,-2.5L272.9,-1.8L279.9,-1.3L285.9,-0.9L291.0,-0.5L294.9,-0.2L297.7,-0.1L299.4,-0.0L300.0,-0.3L300.0,0.3L299.4,0.1L297.7,0.3L294.9,0.8L291.0,1.6L285.9,2.6L279.9,3.8L272.9,5.1L264.9,6.5L256.1,7.9L246.4,9.1L236.0,10.1L225.0,10.9L213.4,11.5L201.3,12.0L188.8,12.3L176.0,12.5L163.1,12.6L150.0,12.6L136.9,12.4L124.0,12.1L111.2,11.8L98.7,11.3L86.6,10.7L75.0,10.1L64.0,9.5L53.6,8.6L43.9,7.9L35.1,7.4L27.1,6.6L20.1,5.9L14.1,5.0L9.0,4.1L5.1,3.1L2.3,2.1L0.6,1.1L0.0,-0.0Z" fill="#123f47"/></svg><p><b>E330 at the body edge.</b> Lowest maximum lift of the set, on purpose. I want the stall to begin here, close to the centerline.</p></div>
+    <div class="foil"><svg viewBox="-2 -14 504 24" aria-hidden="true"><path d="M0.0,-0.0L0.3,-0.9L1.1,-2.1L2.6,-3.3L4.5,-4.6L7.0,-5.8L10.0,-6.9L13.6,-7.9L17.5,-8.7L22.0,-9.4L26.8,-10.0L32.0,-10.4L37.5,-10.6L43.3,-10.7L49.3,-10.5L55.6,-10.3L62.0,-9.8L68.5,-9.2L75.0,-8.5L81.5,-7.7L88.0,-6.8L94.4,-5.9L100.7,-5.0L106.7,-4.1L112.5,-3.2L118.0,-2.5L123.2,-1.8L128.0,-1.3L132.5,-0.8L136.4,-0.5L140.0,-0.3L143.0,-0.1L145.5,-0.1L147.4,-0.0L148.9,-0.0L149.7,-0.0L150.0,-0.1L150.0,0.1L149.7,0.0L148.9,0.1L147.4,0.2L145.5,0.3L143.0,0.5L140.0,0.7L136.4,0.9L132.5,1.1L128.0,1.3L123.2,1.6L118.0,1.8L112.5,2.0L106.7,2.3L100.7,2.5L94.4,2.8L88.0,3.0L81.5,3.2L75.0,3.5L68.5,3.6L62.0,3.8L55.6,3.9L49.3,4.0L43.3,4.1L37.5,4.1L32.0,4.0L26.8,3.9L22.0,3.7L17.5,3.5L13.6,3.3L10.0,3.0L7.0,2.6L4.5,2.2L2.6,1.7L1.1,1.3L0.3,0.7L0.0,-0.0Z" fill="#123f47"/></svg><p><b>S5010 at the tip.</b> Keeps the most lift at the low tip Reynolds number and lets go gradually.</p></div>
+    <div class="foil"><svg viewBox="-2 -5 504 10" aria-hidden="true"><path d="M0.0,-0.0L0.1,-0.3L0.5,-0.7L1.2,-1.0L2.1,-1.3L3.3,-1.6L4.7,-1.9L6.3,-2.1L8.2,-2.3L10.3,-2.5L12.5,-2.6L14.9,-2.7L17.5,-2.8L20.2,-2.8L23.0,-2.8L25.9,-2.8L28.9,-2.7L31.9,-2.6L35.0,-2.5L38.1,-2.3L41.1,-2.2L44.1,-2.0L47.0,-1.8L49.8,-1.7L52.5,-1.5L55.1,-1.3L57.5,-1.1L59.7,-0.9L61.8,-0.8L63.7,-0.6L65.3,-0.5L66.7,-0.4L67.9,-0.3L68.8,-0.2L69.5,-0.1L69.9,-0.1L70.0,-0.1L70.0,0.1L69.9,0.1L69.5,0.1L68.8,0.2L67.9,0.3L66.7,0.4L65.3,0.5L63.7,0.6L61.8,0.8L59.7,0.9L57.5,1.1L55.1,1.3L52.5,1.5L49.8,1.7L47.0,1.8L44.1,2.0L41.1,2.2L38.1,2.3L35.0,2.5L31.9,2.6L28.9,2.7L25.9,2.8L23.0,2.8L20.2,2.8L17.5,2.8L14.9,2.7L12.5,2.6L10.3,2.5L8.2,2.3L6.3,2.1L4.7,1.9L3.3,1.6L2.1,1.3L1.2,1.0L0.5,0.7L0.1,0.3L0.0,-0.0Z" fill="#123f47"/></svg><p><b>NACA 0008 on the winglets.</b> A plain symmetric fin. The bare wing had almost no yaw stability without them.</p></div>
+    <p style="margin-top:4px"><b>Two I rejected.</b> E325's pitching moment changed sign depending on where the flow turned turbulent, and I can't control that on a printed surface. MH 80 had more maximum lift than my tip section, which would have invited the tip to stall first.</p>
+  </div>
+</div></section>
+
+<section class="sec mist"><div class="in lay">
+  <header><h2>Which part of the wing stalls first?</h2><p>On a swept wing, a tip stall rolls the aircraft over. The usual check is done with the controls neutral, but this aircraft can only fly slowly with the elevons up, and that changes the answer.</p></header>
+  <div>
+    <figure><svg id="stall" role="img" aria-label="Share of maximum lift used along the span at 7.5 m/s. With elevons neutral the peak is 0.65 at 420 mm. Trimmed with 5 degrees up the peak moves to 0.64 at the body edge, with the tip at 0.63."></svg><figcaption>Lift used as a share of what each section can give, at 7.5 m/s and 650 g. Elevons at −5°, close to the −4.5° needed for trim.</figcaption></figure>
+    <div class="two" style="margin-top:26px">
+      <div class="ans"><h3>What it told me</h3><p>In trim, the body edge does stall first, as intended. The margin over the tip is 0.64 to 0.63, which is too close to call from a method that does not model separation.</p></div>
+      <div class="ans"><h3>What I did about it</h3><p>I kept the shape and made it a flight-test item. The tip runs at Re 80,000, and below about 70,000 these airfoils lose lift abruptly. I expect a wing drop under about 7 m/s at 650 g, and I will look for it at altitude.</p></div>
+    </div>
+    <div class="shots" style="margin-top:22px">
+      <figure><img src="img/cl_elevon_0.png" width="690" height="738" loading="lazy" alt="VSPAERO section lift across the span, elevons neutral"><figcaption>VSPAERO at 12° angle of attack, elevons neutral. The spikes sit at the elevon edges and are mesh artifacts, so I left them out.</figcaption></figure>
+      <figure><img src="img/cl_elevon_minus5.png" width="690" height="738" loading="lazy" alt="VSPAERO section lift across the span, elevons up 5 degrees"><figcaption>Same angle with the elevons up 5°. The outer wing drops from about 0.80 to 0.62.</figcaption></figure>
+    </div>
+  </div>
+</div></section>
+
+<section class="sec"><div class="in lay">
+  <header><h2>Three smaller calls that shaped the outside</h2></header>
+  <div>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>Problem</th><th>What I compared</th><th>What I chose</th></tr></thead>
+      <tbody>
+        <tr><td>The tips needed too much twist</td><td data-l="Compared">30, 35 and 40° of sweep against 6, 8 and 10% margin. At 30° and 10% the tips needed about −14°, leaving them almost unloaded.</td><td data-l="Chose">35° sweep. Setting neutral elevons at a slightly faster cruise brought the twist down to −3.5°.</td></tr>
+        <tr><td>The battery landed 18 mm in front of the nose</td><td data-l="Compared">Nose ballast, or a longer body.</td><td data-l="Chose">A centerbody 150 mm longer, root chord 500 mm. It cost about 28 g and gave the volume for two bays.</td></tr>
+        <tr><td>It wallowed in yaw</td><td data-l="Compared">Five winglet and dihedral combinations, by their effect on the Dutch roll and spiral modes.</td><td data-l="Chose">140 mm winglets and 3° of outer dihedral. Dutch roll damping rose from 0.079 to 0.093. The spiral still diverges, doubling in 11 s, and I accepted that as easy to fly.</td></tr>
+      </tbody>
+    </table></div>
+    <div class="two" style="margin-top:30px">
+      <figure><img src="img/root_locus.png" width="1098" height="840" loading="lazy" alt="XFLR5 lateral root locus with roll, Dutch roll and spiral roots marked in red"><figcaption>Lateral modes from XFLR5. Roll is far left, the Dutch roll pair is near the axis, and the spiral is just to the right of it.</figcaption></figure>
+      <figure><img src="img/delta_cp.png" width="1100" height="907" loading="lazy" alt="VSPAERO pressure difference over the planform with trailing wake lines"><figcaption>VSPAERO pressure loading and wake. The long center chord carries its lift at a low coefficient.</figcaption></figure>
+    </div>
+  </div>
+</div></section>
+
+<section class="sec mist" id="prints"><div class="in lay">
+  <header><h2>The first wing print fell apart. The second is going on the aircraft</h2><p>Both use foaming PLA and a single wall, because the skin is most of the mass. The differences are in how the filament was handled and what sits behind the skin.</p></header>
+  <div>
+    <div class="prints">
+      <figure><img src="img/print1_plate.jpg" width="1100" height="737" loading="lazy" alt="First print on the build plate, four white wing pieces covered in loose strings"><figcaption><b>Print 1, 19 Dec.</b> The spool tangled twice and starved the layers. The skin folded in, one spar hole came out D-shaped, and a piece nearly broke in my hand.</figcaption></figure>
+      <figure><img src="img/print2_scale.jpg" width="1100" height="825" loading="lazy" alt="Second print, a clean one-piece wing panel on a kitchen scale reading 24.5 g"><figcaption><b>Print 2, 21 Dec.</b> The right outboard panel in one piece, 24.5 g against 18.9 g modeled. It took a firm squeeze and a flex with no cracks.</figcaption></figure>
+    </div>
+    <div class="scroll" style="margin-top:26px"><table class="stack">
+      <thead><tr><th>Changed</th><th>Print 1</th><th>Print 2</th><th>Reason</th></tr></thead>
+      <tbody>
+        <tr><td>Infill</td><td data-l="Print 1">Lightning, 10%</td><td data-l="Print 2">Gyroid, 5%</td><td data-l="Reason">Lightning only holds up the top surface. Gyroid touches the walls all the way up.</td></tr>
+        <tr><td>Parts per plate</td><td data-l="Print 1">4</td><td data-l="Print 2">1</td><td data-l="Reason">The strings came from the nozzle crossing between parts.</td></tr>
+        <tr><td>Filament</td><td data-l="Print 1">Straight from the box</td><td data-l="Print 2">Dried and rewound</td><td data-l="Reason">Crossed wraps on the spool caused the tangles.</td></tr>
+        <tr><td>Walls</td><td data-l="Print 1">1</td><td data-l="Print 2">1</td><td data-l="Reason">A second wall is the obvious fix, but it takes the static margin down to about 3%.</td></tr>
+      </tbody>
+    </table></div>
+    <div class="two" style="margin-top:34px">
+      <figure><img src="img/coupons.jpg" width="1100" height="884" loading="lazy" alt="Fit coupons: a block with rows of holes, a small frame and three lids"><figcaption>Fit coupons, before printing anything else that has to fit something.</figcaption></figure>
+      <div class="ans"><h3>Finding the real clearances</h3><p>Printed holes come out small, so I step each one through four sizes and keep the one that fits.</p>
+      <table><tbody><tr><td>Hatch lid gap, per side</td><td class="n"><b>0.25 mm</b></td></tr><tr><td>Spar hole for an 8 mm tube</td><td class="n">8.3–8.9, testing</td></tr><tr><td>Elevon rod, 2 mm</td><td class="n">2.2–2.8, testing</td></tr><tr><td>Magnet, 6 mm</td><td class="n">6.2–6.8, testing</td></tr></tbody></table></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="sec petrol" id="predictions"><div class="in">
+  <div class="lay" style="margin-bottom:26px"><header><h2>What I expect it to do</h2></header><div><p>These numbers are fixed before the first flight so I can't adjust them to match. The flight controller will log airspeed, attitude and elevon position at 100 Hz, which is enough to check each row. Move the slider to see how the speeds change with the final mass.</p>
+  <div class="mass"><label for="m">All-up mass</label><input type="range" id="m" min="650" max="900" step="1" value="852"><output id="mo" for="m"></output></div></div></div>
+  <div class="scroll"><table class="stack"><thead><tr><th>Quantity</th><th>Prediction</th><th>How I will measure it</th><th>Flight result</th></tr></thead><tbody id="pred"></tbody></table></div>
+  <p style="font-size:14px;margin-top:14px">Trim angles assume the design CG. The mode frequencies are for 650 g and will be rerun with weighed masses before the first flight.</p>
+</div></section>
+
+<section class="sec" id="mistakes"><div class="in lay">
+  <header><h2>What I got wrong</h2><p>Most of these cost an evening. A few would have cost the aircraft.</p></header>
+  <ul class="wrong">
+    <li><h3>A part that could not be assembled</h3><p>The spar joiner's arms were 74 mm wide and the opening it slides through was 52 mm. A design review before printing caught it, by going through the assembly order. It is now a plain block.</p></li>
+    <li><h3>Motor mounts for the wrong side</h3><p>I planned threaded inserts in the nacelle. The motor's own holes are already threaded, so nothing could have held it. The same review caught this one. It now bolts to a separate plate.</p></li>
+    <li><h3>Propellers through the wing</h3><p>At my first motor position the 4-inch discs cut into the swept trailing edge. Moving them 30 mm aft leaves 10 mm of clearance.</p></li>
+    <li><h3>A crash I could not explain</h3><p>VSPAERO died on every saved model. Building the geometry from a script and never saving it avoids the crash, and every run can now be repeated from one file.</p></li>
+    <li><h3>A stability run full of zeros</h3><p>XFLR5 had the mass set to 0 g. I now read back mass and CG before I look at any result.</p></li>
+    <li><h3>A longer elevon I could not judge</h3><p>I tested extending it by 20 mm. The mesh artifacts covered the only strips that mattered, so I called it inconclusive and kept the original.</p></li>
+  </ul>
+</div></section>
+</main>
+
+<footer><div class="in">
+  <div style="grid-column:1/-1"><h3>Contact</h3><p style="margin:0">Jai Gandhi, <a href="mailto:jai.gandhi@uconn.edu">jai.gandhi@uconn.edu</a>, <a href="https://www.linkedin.com/in/jgandhi0240">linkedin.com/in/jgandhi0240</a></p></div>
+  <div><h3>My part</h3><p>I set the requirements, made the design decisions, ran XFLR5, XFoil and OpenVSP, and am doing the SolidWorks model, the printing and the build myself.</p></div>
+  <div><h3>Where I used AI</h3><p>Claude wrote the Python vortex-lattice and airfoil screening scripts, the mass and CG tool, and the first version of the flight firmware, to my requirements. It also reviewed my design before printing. I check the aerodynamics against my own XFLR5 and VSPAERO runs. The firmware passes 65 desktop tests and has not flown.</p></div>
+  <div><h3>Tools and sources</h3><p>XFLR5 6.62, OpenVSP 3.56, SolidWorks, Python, Bambu Studio, Arduino Nano ESP32. Vicroy, <i>Blended-Wing-Body Low-Speed Flight Dynamics</i> (NASA). Deperrois, <i>XFLR5 and Stability Analysis</i>.</p><p>The 3D model is rebuilt from the design coordinates and airfoil files, with the bays as of 22 December 2026. Small electronics and propeller blades are simplified.</p></div>
+</div></footer>
+
+<script src="lib/three.min.js"></script>
+<script src="lib/model.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* neutral point strip */
+{const lo=362,hi=412,P=v=>(v-lo)/(hi-lo)*100,E=[["AeroSandbox, cambered",408],["VSPAERO",402.5],["XFLR5",399.4],["AeroSandbox, flat",397],["Python VLM, viscous",395],["AeroBuildup, set aside",368]];
+$('np').innerHTML='<div class="hd"><span></span><div><b style="left:'+P(370.8)+'%">Design CG, 370.8 mm</b></div><span></span></div>'+E.map((e,i)=>'<div class="r'+(i==5?' out':'')+'"><span>'+e[0]+'</span><div><u style="left:'+P(370.8)+'%"></u><i style="left:'+P(e[1])+'%"></i></div><em>'+e[1]+'</em></div>').join('')}
+/* stall chart */
+{const s=$('stall'),Y=[7,166,293,420,485],A=[.35,.59,.64,.65,.64],B=[.39,.64,.58,.59,.63];
+const draw=()=>{const W=s.clientWidth,H=s.clientHeight,l=38,r=12,t=34,b=48,x=v=>l+v/500*(W-l-r),y=v=>t+(.7-v)/.4*(H-t-b),n=W<520;
+let h='<g font-size="14" fill="#3b4d50">';
+for(const g of[.3,.4,.5,.6,.7])h+='<path d="M'+l+' '+y(g)+'H'+(W-r)+'" stroke="#b3c6c5"/><text x="0" y="'+(y(g)+5)+'">'+g.toFixed(1)+'</text>';
+h+='<path d="M'+x(150)+' '+t+'V'+(H-b)+'" stroke="#142427" stroke-dasharray="3 4"/><text x="'+(x(150)+6)+'" y="'+(H-b-10)+'">Body edge</text>';
+for(const g of n?[0,250,500]:[0,100,200,300,400,500])h+='<text x="'+x(g)+'" y="'+(H-b+20)+'" text-anchor="'+(g?g==500?'end':'middle':'start')+'">'+g+'</text>';
+h+='<text x="'+(W-r)+'" y="'+(H-4)+'" text-anchor="end">mm from the centerline</text></g>';
+const line=(D,c,w)=>'<path d="M'+Y.map((v,i)=>x(v)+' '+y(D[i])).join('L')+'" fill="none" stroke="'+c+'" stroke-width="'+w+'"/>'+Y.map((v,i)=>'<circle cx="'+x(v)+'" cy="'+y(D[i])+'" r="'+(w+2)+'" fill="'+c+'"/>').join('');
+h+=line(A,'#5d8a8e',2)+line(B,'#c8371b',3.5);
+h+='<g font-size="15" font-weight="600"><text x="'+x(n?330:300)+'" y="'+(y(.65)-14)+'" text-anchor="middle" fill="#3f6b70">Elevons neutral</text><text x="'+x(330)+'" y="'+(y(.58)+26)+'" text-anchor="middle" fill="#b02f16">Trimmed, elevons up 5°</text></g>';
+s.innerHTML=h};const ro=new ResizeObserver(draw);ro.observe(s);}
+/* predictions */
+{const f=(v,k,d=1)=>(v*k).toFixed(d)+' m/s',R=[["Hands-off trim speed",k=>f(10.06,k),"Pitot airspeed in steady flight, elevons neutral"],["Elevon angle at minimum speed",k=>"−4.5° at "+f(7.5,k),"Logged elevon command in steady slow flight"],["Wing drop",k=>"Below about "+f(7,k),"Slow approaches to the stall, at altitude"],["Neutral point",()=>"399 to 403 mm","Slope of elevon trim against airspeed"],["Short period",()=>"2.05 Hz, damping 0.64","Scripted pitch doublet, gyro pitch rate"],["Roll response",()=>"0.070 s time constant","Scripted roll doublet, servo lag removed"],["Dutch roll",()=>"1.05 Hz, damping 0.093","Yaw rate after a roll doublet"],["Spiral",()=>"Doubles in 11 s","Hands off from a shallow bank, manual mode"]];
+const go=()=>{const m=+$('m').value,k=Math.sqrt(m/650);$('mo').textContent=m+' g';$('pred').innerHTML=R.map(r=>'<tr><td>'+r[0]+'</td><td data-l="Prediction"><b>'+r[1](k)+'</b></td><td data-l="Measured by">'+r[2]+'</td><td class="p" data-l="Result">Not flown yet</td></tr>').join('')};$('m').addEventListener('input',go);go();}
+
+/* 3D assembly */
+const INFO=[
+["Battery",["battery"],"4S 1500 mAh, 189 g","The heaviest single part, so it sets the balance. It started in the nose, where it made the aircraft far too nose-heavy. It now lies across the body behind the spar joiner."],
+["Centerbody",["nose","mid","rear","side_f","side_a"],"Foaming PLA, seven pieces","Split to fit a 256 mm print bed, with no joint crossing a bay, a hatch or a servo pocket. The wing spar bridges the two long joints."],
+["Spars",["spar"],"8 mm carbon tube, 7 mm bore","Two straight tubes at 34.5° of sweep. Straight tubes are cheap and stiff, so I checked that one line could stay at least 4 mm inside the skin all the way to 450 mm out."],
+["Spar joiner",["joiner"],"Solid PLA","Carries the wing bending across the centerline. My first version was too wide to slide into the body after printing. This one is a plain block."],
+["Outer wing panels",["outer1","outer2"],"Foaming PLA, one wall, 5% gyroid","The right outboard panel is printed: 24.5 g and stiff enough to fly. A second wall would be stronger but puts too much mass behind the CG."],
+["Winglets",["tip"],"Foaming PLA","140 mm tall. Without them the wing has almost no yaw stability. The height came from comparing Dutch roll damping, together with 3° of dihedral."],
+["Elevons",["elevon_in","elevon_out"],"Foaming PLA, hinged on the top skin","They do the work of both elevator and ailerons, over 270 mm of each wing. Each is two pieces because the full length is too long for the bed."],
+["Motors and propellers",["motor","prop"],"Two 1404 motors, 4-inch props, counter-rotating","Pushers, so the wing sees clean air. The discs sit 10 mm behind the swept trailing edge. My first position would have cut into it."],
+["Nacelles and motor plates",["nacelle","plate"],"Solid PLA","The motors have threaded bases, so they need screws from behind. A separate 3 mm plate takes the motor and bolts to the nacelle."],
+["Flight controller",["nano","imu","rx","becs"],"Arduino Nano ESP32, inertial sensor, receiver","Runs custom firmware with manual, rate and angle modes. It also logs the data I need to check the predictions. It moved to the nose when the battery moved back."],
+["Speed controller",["esc"],"Skystars KO25, 25 A per channel","Uses two of its four channels. Two inlet slots underneath and three outlets in the hatch cool it."],
+["Airspeed probe",["pitot","sensor"],"Pitot tube and pressure sensor, planned","Speed is what the predictions are written in, so I need to measure it directly. The sensor stands on the front wall to keep its hoses short."],
+["Servos and horns",["servo","horn","cover"],"MG90S, metal gears","Moved inboard to where the wing is thick enough to hide them. The trade is that each elevon is driven from its inner end, so I will check it for twist."],
+["Hatches",["hatch_e","hatch_b"],"Foaming PLA, magnets","Two, so changing a battery never disturbs the wiring. The 0.25 mm gap around them came from a test print."]];
+const base=id=>id.replace(/_[rl]$/,'');
+const COL={skin:0xf4f6f5,struct:0x8fb9bd,carbon:0x182326,power:0xe0492b,control:0xf0bd2a},NAME={skin:'Printed skin',struct:'Structure',power:'Power',control:'Controls'};
+let cur=-1,sys=null,dirty=()=>{};
+const show=i=>{cur=(i+INFO.length)%INFO.length;sys=null;const p=INFO[cur];$('pn').textContent=p[0];$('pm').textContent=p[2];$('pt').textContent=p[3];keys();dirty()};
+const keys=()=>document.querySelectorAll('#key button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===sys));
+$('key').innerHTML=Object.keys(NAME).map(k=>'<button type="button" data-k="'+k+'" aria-pressed="false"><i style="background:#'+COL[k].toString(16).padStart(6,'0')+'"></i>'+NAME[k]+'</button>').join('');
+$('key').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sys=sys===b.dataset.k?null:b.dataset.k;cur=-1;idle(sys);keys();dirty()});
+const SYS={skin:["Printed skin","19 pieces and 4 covers in foaming PLA","The outer shape was frozen on 17 November, so every later fix had to happen inside it."],struct:["Structure","Carbon tube and solid PLA","Denser plastic is used only where a screw, a tube or a motor needs something to hold."],power:["Power","About 230 g with the battery","A quarter of the aircraft. Throttle is capped at 60% in firmware until I have measured the motor current on a stand."],control:["Controls","Sensors, receiver, servos","Everything here feeds the flight log as well as the control loops."]};
+const idle=k=>{const p=k?SYS[k]:["Tap a part, or step through them","Dragging turns the model","White is printed skin. The other colors show what is inside it."];$('pn').textContent=p[0];$('pm').textContent=p[1];$('pt').textContent=p[2]};
+idle();
+$('nx').addEventListener('click',()=>show(cur+1));$('pv').addEventListener('click',()=>show(cur<0?INFO.length-1:cur-1));
+const fail=()=>{$('cv').remove();const i=new Image();i.id='still';i.src='img/assembly.jpg';i.alt='Exploded assembly of the aircraft';$('stage').prepend(i);$('msg').textContent='This browser can\'t show the 3D model, so this is a still picture of it.'};
+let gl;try{gl=new THREE.WebGLRenderer({canvas:$('cv'),antialias:true,alpha:true,preserveDrawingBuffer:false})}catch(e){gl=null}
+if(!gl||!window.BWB)fail();else{
+const cv=$('cv'),bin=atob(BWB.data),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(24,1,50,9000),root=new THREE.Group();scene.add(root);root.position.set(0,-10,-360);
+scene.add(new THREE.HemisphereLight(0xffffff,0x4f7a80,1.15));const key=new THREE.DirectionalLight(0xffffff,2.3);key.position.set(-900,800,-250);scene.add(key);const rim=new THREE.DirectionalLight(0xbfe0e4,.7);rim.position.set(600,-300,700);scene.add(rim);
+gl.setPixelRatio(Math.min(2,devicePixelRatio||1));
+const GR=new THREE.Color(0x123f47),parts=[],meshes=[];
+for(const p of BWB.parts){let o=p.o;const f=n=>{const a=new Int16Array(u8.buffer,o,n*3),r=new Float32Array(n*3);for(let i=0;i<r.length;i++)r[i]=a[i]/40;o+=n*6;return r};
+ const pos=f(p.nv),ed=f(p.ne),nr=new Int8Array(u8.buffer.slice(o,o+p.nv*3));o+=p.nv*3;o+=(4-o%4)%4;const ix=new Uint16Array(u8.buffer.slice(o,o+p.ni*2));
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('normal',new THREE.BufferAttribute(nr,3,true));g.setIndex(new THREE.BufferAttribute(ix,1));g.computeBoundingBox();
+ const c=new THREE.Color(COL[p.mat]),mat=new THREE.MeshStandardMaterial({color:c.clone(),roughness:.78,metalness:0,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1});
+ const me=new THREE.Mesh(g,mat),eg=new THREE.BufferGeometry();eg.setAttribute('position',new THREE.BufferAttribute(ed,3));
+ const lm=new THREE.LineBasicMaterial({color:0x0c2e34,transparent:true,opacity:p.mat==='carbon'?0:.55});me.add(new THREE.LineSegments(eg,lm));
+ me.userData={id:base(p.id),mat:p.mat,c,dim:c.clone().lerp(GR,.8),ex:new THREE.Vector3(...p.ex).multiplyScalar(p.id==='pitot'?.55:1),lm};root.add(me);parts.push(me);meshes.push(me)}
+const V={q:[-.42,.6],t:[0,1.5],s:[-Math.PI/2,.06],b:[-.62,-.6]};
+let yaw=V.q[0],pit=V.q[1],ty=yaw,tp=pit,ex=0,tx=0,zoom=1,tz=1,dist=0,drag=null,intro=0,raf=0,last=0;
+const tmp=new THREE.Vector3(),mid=new THREE.Vector3(),R=new THREE.Vector3(),U=new THREE.Vector3(),D=new THREE.Vector3();
+const fit=()=>{D.set(Math.sin(yaw)*Math.cos(pit),Math.sin(pit),-Math.cos(yaw)*Math.cos(pit));R.crossVectors(new THREE.Vector3(0,1,0),D).normalize();U.crossVectors(D,R);
+ let a=[1e9,-1e9,1e9,-1e9];const C=[];for(const m of parts){const b=m.geometry.boundingBox;for(let i=0;i<8;i++){tmp.set(i&1?b.max.x:b.min.x,i&2?b.max.y:b.min.y,i&4?b.max.z:b.min.z).add(m.position).add(root.position);const x=tmp.dot(R),y=tmp.dot(U),z=tmp.dot(D);C.push(x,y,z)}}
+ const th=Math.tan(cam.fov*Math.PI/360),tw=th*cam.aspect;let cx=0,cy=0,d=0;
+ for(let k=0;k<6;k++){let l=-1e9,r=-1e9,u=-1e9,w=-1e9;for(let i=0;i<C.length;i+=3){l=Math.max(l,-C[i]/tw+C[i+2]);r=Math.max(r,C[i]/tw+C[i+2]);w=Math.max(w,-C[i+1]/th+C[i+2]);u=Math.max(u,C[i+1]/th+C[i+2])}cx=(r-l)/2*tw;cy=(u-w)/2*th;d=Math.max((l+r)/2,(u+w)/2)}
+ return[cx,cy,d*1.05]};
+const want=()=>{const it=cur>=0?INFO[cur][1]:null;for(const m of parts){const u=m.userData,on=it?it.includes(u.id):sys?(u.mat===sys||(sys==='struct'&&u.mat==='carbon')):true;m.material.color.copy(on?u.c:u.dim);if(u.mat!=='carbon')u.lm.opacity=on?.55:.25}};
+let px=0,py=0,first=true;
+const size=()=>{const w=cv.clientWidth,h=cv.clientHeight;gl.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();first=true;tick()};
+const frame=t=>{raf=0;const dt=Math.min(.05,(t-last)/1000||.016);last=t;const k=calm?1:1-Math.exp(-dt*9),kd=drag?1:k;
+ if(intro>0){intro-=dt;if(intro<=0){tx=1;$('ex').value=100}}
+ yaw+=(ty-yaw)*kd;pit+=(tp-pit)*kd;const ke=calm?1:1-Math.exp(-dt*3.6);ex+=(tx-ex)*(drag?ke:ke);zoom+=(tz-zoom)*k;
+ for(const m of parts)m.position.copy(m.userData.ex).multiplyScalar(ex);
+ const F=fit(),kf=first?1:drag?.06:k;px+=(F[0]-px)*kf;py+=(F[1]-py)*kf;dist+=(F[2]-dist)*kf;first=false;
+ mid.copy(R).multiplyScalar(px).addScaledVector(U,py);cam.position.copy(mid).addScaledVector(D,dist/zoom);cam.up.set(0,1,0);cam.lookAt(mid);gl.render(scene,cam);
+ if(intro>0||drag||Math.abs(ty-yaw)+Math.abs(tp-pit)>.0008||Math.abs(tx-ex)>.0008||Math.abs(tz-zoom)>.001||Math.abs(F[2]-dist)>.6||Math.abs(F[0]-px)+Math.abs(F[1]-py)>.4)tick()};
+const tick=()=>{if(!raf){raf=requestAnimationFrame(frame)}};
+dirty=()=>{want();if(cur>=0||sys){if(tx<.5){tx=1;$('ex').value=100}}intro=0;tick()};
+const pts=new Map();let pinch=0;
+cv.addEventListener('pointerdown',e=>{pts.set(e.pointerId,[e.clientX,e.clientY]);cv.setPointerCapture(e.pointerId);if(pts.size===2){const a=[...pts.values()];pinch=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1])/tz}drag={x:e.clientX,y:e.clientY,m:0};ty=yaw;tp=pit;cv.classList.add('drag');intro=0;if(tx===0&&+$('ex').value===0&&!moved){}});
+let moved=false;
+cv.addEventListener('pointermove',e=>{if(!drag||!pts.has(e.pointerId))return;pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size===2){const a=[...pts.values()];tz=Math.min(4,Math.max(.7,Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1])/pinch));drag.m=99;tick();return}
+ const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;drag.m+=Math.abs(dx)+Math.abs(dy);ty-=dx*.008;tp=Math.min(1.5,Math.max(-1.5,tp+dy*.008));if(drag.m>6){moved=true;view(null)}tick()});
+const end=e=>{const d=drag;pts.delete(e.pointerId);if(pts.size)return;drag=null;cv.classList.remove('drag');tick();if(e.type==='pointerup'&&d&&d.m<7){const b=cv.getBoundingClientRect(),r=new THREE.Raycaster();r.setFromCamera(new THREE.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),cam);const h=r.intersectObjects(meshes,false)[0];if(h)show(INFO.findIndex(p=>p[1].includes(h.object.userData.id)));else{cur=-1;sys=null;idle();keys();want();tick()}}};
+cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+cv.addEventListener('wheel',e=>{if(!e.ctrlKey)return;e.preventDefault();tz=Math.min(4,Math.max(.7,tz*Math.exp(-e.deltaY*.01)));tick()},{passive:false});
+const view=v=>document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));
+document.querySelectorAll('[data-v]').forEach(b=>b.addEventListener('click',()=>{const v=V[b.dataset.v];ty=yaw+Math.atan2(Math.sin(v[0]-yaw),Math.cos(v[0]-yaw));tp=v[1];tz=1;view(b.dataset.v);tick()}));
+$('zi').addEventListener('click',()=>{tz=Math.min(4,tz*1.35);tick()});$('zo').addEventListener('click',()=>{tz=Math.max(.7,tz/1.35);tick()});
+$('ex').addEventListener('input',e=>{intro=0;tx=e.target.value/100;tick()});
+cv.addEventListener('webglcontextlost',e=>e.preventDefault());cv.addEventListener('webglcontextrestored',size);
+view('q');$('msg').textContent='';if(calm){tx=ex=1;$('ex').value=100}else intro=.9;
+const ro3=new ResizeObserver(size);ro3.observe(cv);
+}
+}
+</script>
+</body>
+</html>
