@@ -29,7 +29,7 @@ img{max-width:100%;height:auto;display:block}
 
 .hero{background:var(--petrol);color:#fff;display:flex;flex-direction:column}
 .bar{display:flex;align-items:baseline;justify-content:space-between;gap:8px 24px;padding-top:18px;font-size:15px}
-.bar nav{display:flex;flex-wrap:wrap;gap:0 22px}
+.bar nav{display:flex;flex-wrap:wrap;gap:0 20px}
 .bar a{text-decoration:none;padding:4px 0}
 .bar a:hover{text-decoration:underline}
 .top{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:12px 20px}
@@ -140,7 +140,7 @@ footer h3{color:#fff}
 </head>
 <body>
 <div class="hero">
-  <div class="in bar" style="width:100%"><span>Jai Gandhi, Mechanical Engineering, University of Connecticut, class of 2028</span><nav aria-label="Sections"><a href="#decisions">Decisions</a><a href="#prints">Test prints</a><a href="#predictions">Predictions</a><a href="#mistakes">Mistakes</a><a href="mailto:jai.gandhi@uconn.edu">Email</a><a href="https://www.linkedin.com/in/jgandhi0240">LinkedIn</a></nav></div>
+  <div class="in bar" style="width:100%"><span>Jai Gandhi, Mechanical Engineering, University of Connecticut, class of 2028</span><nav aria-label="Sections"><a href="#decisions">Decisions</a><a href="#manufacturing">Manufacturing</a><a href="#predictions">Predictions</a><a href="#mistakes">Mistakes</a><a href="mailto:jai.gandhi@uconn.edu">Email</a><a href="https://www.linkedin.com/in/jgandhi0240">LinkedIn</a></nav></div>
   <div class="in top" style="width:100%">
   <div class="title">
     <h1>A one-meter blended wing body, designed to trim without a tail</h1>
@@ -248,7 +248,30 @@ footer h3{color:#fff}
   </div>
 </div></section>
 
-<section class="sec mist" id="prints"><div class="in lay">
+<section class="sec mist" id="manufacturing"><div class="in lay">
+  <header><h2>Why I chose to 3D print it</h2><p>I had about $300 for the airframe, no workshop at home, and a wing that twists 3.5° while its airfoil changes along the span. It had to stay under 900 g, and I expected to remake parts more than once.</p></header>
+  <div>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th style="width:25%">Method</th><th>For</th><th>Against</th><th class="n">Score of 5</th></tr></thead>
+      <tbody>
+        <tr><td><b>Printing on my own printer in foaming PLA</b></td><td data-l="For">Airfoils and twist come straight from CAD. A changed or broken part can be reprinted overnight for the price of filament.</td><td data-l="Against">Needs tuning, each section takes hours, and thin skins crack in hard landings.</td><td class="n" data-l="Score of 5"><b>4.72</b></td></tr>
+        <tr><td>Foam wing cores ordered from a CNC cutter *</td><td data-l="For">Accurate and light, and foam survives crashes well.</td><td data-l="Against">Price by quote only. Every design change is a new order and another wait.</td><td class="n" data-l="Score of 5">4.00</td></tr>
+        <tr><td>Foam wing cores cut by hand with a hot wire *</td><td data-l="For">Light, and a bad cut only costs foam.</td><td data-l="Against">A swept, twisted panel depends on hand technique. The fumes need a ventilated space I don't have.</td><td class="n" data-l="Score of 5">3.83</td></tr>
+        <tr><td>Foam board</td><td data-l="For">Cheapest and quickest to build.</td><td data-l="Against">Can't hold these airfoils, so flight data would say nothing about my predictions.</td><td class="n" data-l="Score of 5">3.83</td></tr>
+        <tr><td>Printing at the university shop</td><td data-l="For">No equipment to buy, same accuracy.</td><td data-l="Against">Standard PLA only, which put the estimate at 770 to 810 g. Shop hours slow down each retry.</td><td class="n" data-l="Score of 5">3.56</td></tr>
+        <tr><td>Balsa ribs and film *</td><td data-l="For">Potentially the lightest wing.</td><td data-l="Against">Weeks of evenings, and film flattens the curved-up rear of these airfoils.</td><td class="n" data-l="Score of 5">3.17</td></tr>
+        <tr><td>Nylon parts from a print service</td><td data-l="For">Accurate and tough, no work at home.</td><td data-l="Against">Heaviest option and over budget, with a new order for every change.</td><td class="n" data-l="Score of 5">3.00</td></tr>
+      </tbody>
+    </table></div>
+    <p style="font-size:14px;margin-top:12px;color:#3b4d50">* With a printed centerbody. Weights: mass 28%, accuracy 22%, build time 17%, and 11% each for cost, ease of redesign and access to tools. The scores are judgments made before I built anything.</p>
+    <div class="two" style="margin-top:26px">
+      <div class="ans"><h3>Why printing won</h3><p>I am testing predictions, so the wing has to match the shape I analyzed. Printing does that without molds, templates or hand skill, and it lets me fix a mistake the same week.</p><p>The scores count filament but not the printer. With the printer included it was over my $300, and the order came to $316 with two spools. I accepted that because I keep the machine.</p></div>
+      <div class="ans"><h3>What it cost me</h3><p>I gave printing full marks for mass, and that was wrong. The wing parts weigh 22 to 30% more than modeled. With the infill they turned out to need, the aircraft is heading for about 850 g instead of 650. With a 2 for mass, printing drops to 3.89, just behind the ordered foam cores.</p><p>I would still print it. The first wing print failed on December 19 and a good panel came off the printer two days later. An outside order could not have done that.</p></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="sec mist" id="prints" style="padding-top:0"><div class="in lay">
   <header><h2>The first wing print fell apart. The second is going on the aircraft</h2><p>Both use foaming PLA and a single wall, because the skin is most of the mass. The differences are in how the filament was handled and what sits behind the skin.</p></header>
   <div>
     <div class="prints">
@@ -295,7 +318,7 @@ footer h3{color:#fff}
 <footer><div class="in">
   <div style="grid-column:1/-1"><h3>Contact</h3><p style="margin:0">Jai Gandhi, <a href="mailto:jai.gandhi@uconn.edu">jai.gandhi@uconn.edu</a>, <a href="https://www.linkedin.com/in/jgandhi0240">linkedin.com/in/jgandhi0240</a></p></div>
   <div><h3>My part</h3><p>I set the requirements, made the design decisions, ran XFLR5, XFoil and OpenVSP, and am doing the SolidWorks model, the printing and the build myself.</p></div>
-  <div><h3>Where I used AI</h3><p>Claude wrote the Python vortex-lattice and airfoil screening scripts, the mass and CG tool, and the first version of the flight firmware, to my requirements. It also reviewed my design before printing. I check the aerodynamics against my own XFLR5 and VSPAERO runs. The firmware passes 65 desktop tests and has not flown.</p></div>
+  <div><h3>Where I used AI</h3><p>Claude wrote the Python vortex-lattice and airfoil screening scripts, the mass and CG tool, and the first version of the flight firmware, to my requirements. It also reviewed my design before printing and drafted the scores in the manufacturing comparison. I check the aerodynamics against my own XFLR5 and VSPAERO runs. The firmware passes 65 desktop tests and has not flown.</p></div>
   <div><h3>Tools and sources</h3><p>XFLR5 6.62, OpenVSP 3.56, SolidWorks, Python, Bambu Studio, Arduino Nano ESP32. Vicroy, <i>Blended-Wing-Body Low-Speed Flight Dynamics</i> (NASA). Deperrois, <i>XFLR5 and Stability Analysis</i>.</p><p>The 3D model is rebuilt from the design coordinates and airfoil files, with the bays as of 22 December 2026. Small electronics and propeller blades are simplified.</p></div>
 </div></footer>
 
